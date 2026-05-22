@@ -3,8 +3,8 @@ import useAuth from '../context/useAuth'
 
 export default function AuthPage() {
   const { register, login, loading, error } = useAuth()
-  const [name, setName] = useState('Demo User')
-  const [email, setEmail] = useState('demo@test.com')
+  const [name, setName] = useState('Tushar Chhabra')
+  const [email, setEmail] = useState('tushar.chhabra@example.com')
   const [password, setPassword] = useState('pass123')
 
   return (

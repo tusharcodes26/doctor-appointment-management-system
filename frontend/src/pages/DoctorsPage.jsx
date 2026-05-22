@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import api from '../api/client'
 import useAuth from '../context/useAuth'
 
@@ -11,27 +11,31 @@ export default function DoctorsPage() {
   const [doctors, setDoctors] = useState([])
   const [doctorId, setDoctorId] = useState('')
   const [slot, setSlot] = useState('')
-  const [patientName, setPatientName] = useState('Demo User')
+  const [patientName, setPatientName] = useState('Tushar Chhabra')
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    async function loadDoctors() {
-      try {
-        const { data } = await api.get('/doctor/api/doctors')
-        setDoctors(data)
-        if (data.length > 0) {
-          setDoctorId(String(data[0].id))
-          if (data[0].availableSlots?.length > 0) {
-            setSlot(data[0].availableSlots[0])
-          }
+  const loadDoctors = useCallback(async () => {
+    setError('')
+    try {
+      const { data } = await api.get('/doctor/api/doctors', {
+        params: { _t: Date.now() },
+      })
+      setDoctors(data)
+      if (data.length > 0) {
+        setDoctorId(String(data[0].id))
+        if (data[0].availableSlots?.length > 0) {
+          setSlot(data[0].availableSlots[0])
         }
-      } catch (err) {
-        setError(extractMessage(err, 'Failed to load doctors'))
       }
+    } catch (err) {
+      setError(extractMessage(err, 'Failed to load doctors'))
     }
-    loadDoctors()
   }, [])
+
+  useEffect(() => {
+    loadDoctors()
+  }, [loadDoctors])
 
   const selectedDoctor = useMemo(
     () => doctors.find((item) => String(item.id) === doctorId),
@@ -60,7 +64,7 @@ export default function DoctorsPage() {
         doctorId: Number(doctorId),
         appointmentTime: slot,
         patientName,
-        patientEmail: user?.email || 'demo@test.com',
+        patientEmail: user?.email || 'tushar.chhabra@example.com',
       }
       const { data } = await api.post('/appointment/api/appointments/book', payload)
       setStatus(`Appointment booked with ID ${data.id}`)
@@ -74,6 +78,11 @@ export default function DoctorsPage() {
       <section className="card">
         <h2>Doctors</h2>
         <p className="muted">Select a doctor and book an available slot.</p>
+        <div className="button-row" style={{ marginBottom: '0.75rem' }}>
+          <button type="button" className="secondary-btn" onClick={loadDoctors}>
+            Refresh doctor list
+          </button>
+        </div>
         <div className="form-grid">
           <label htmlFor="doctor">Doctor</label>
           <select id="doctor" value={doctorId} onChange={(e) => onDoctorChange(e.target.value)}>

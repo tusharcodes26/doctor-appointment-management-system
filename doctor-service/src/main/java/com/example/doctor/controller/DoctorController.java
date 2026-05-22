@@ -5,6 +5,7 @@ import com.example.doctor.service.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,9 @@ public class DoctorController {
      */
     @GetMapping
     public ResponseEntity<List<DoctorDto.DoctorResponse>> getAllDoctors() {
-        return ResponseEntity.ok(doctorService.getAllDoctors());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(doctorService.getAllDoctors());
     }
 
     /**

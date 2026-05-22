@@ -11,7 +11,7 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <h1>Doctor Appointment Frontend</h1>
+        <h1>Doctor Appointment</h1>
         <div className="topbar-right">
           <span className="user-label">{user?.email || 'Unknown user'}</span>
           <button type="button" className="secondary-btn" onClick={logout}>
